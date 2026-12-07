@@ -121,7 +121,7 @@ for line_num in range(1, 6):
         f"{display_name} (чел.):", 
         min_value=0, 
         max_value=18, 
-        value=3 if line_num <= 4 else 2
+        value=4
     )
 
 start_calculation = st.sidebar.button("⚡ Рассчитать график", type="primary")
