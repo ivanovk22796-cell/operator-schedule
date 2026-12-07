@@ -7,22 +7,21 @@ st.set_page_config(page_title="Распределение смены", page_icon
 employees = {
     1: {"name": "Ефимов А.", "role": "оператор", "wants_with": None, "does_not_want_with": None},
     2: {"name": "Богатенков В.", "role": "старший", "wants_with": None, "does_not_want_with": None},
-    3: {"name": "Герр В.", "role": "старший", "wants_with": [4, 12, 15], "does_not_want_with": [6, 11, 13, 14, 16]},
-    4: {"name": "Герр Н.", "role": "старший", "wants_with": [3, 12,15], "does_not_want_with": [1, 2, 5, 6, 7, 8, 9, 10, 11, 13, 14, 16, 17]},
-    5: {"name": "Кестер А.", "role": "старший", "wants_with": None, "does_not_want_with": None},
-    6: {"name": "Курган М.", "role": "старший", "wants_with": None, "does_not_want_with": [3, 4, 12, 15, 11]},
-    7: {"name": "Мазепа С.", "role": "старший", "wants_with": 8, "does_not_want_with": None},
+    3: {"name": "Герр В.", "role": "старший", "wants_with": [4, 12], "does_not_want_with": [6, 11, 13, 14, 16]},
+    4: {"name": "Герр Н.", "role": "старший", "wants_with": [3, 12], "does_not_want_with": [9, 11, 13, 14]},
+    5: {"name": "Загуменнов Д.", "role": "оператор", "wants_with": 17, "does_not_want_with": [5, 13, 14]},
+    6: {"name": "Исмаилова А.", "role": "оператор", "wants_with": 17, "does_not_want_with": [5, 13, 14]},
+    7: {"name": "Кестер А.", "role": "старший", "wants_with": None, "does_not_want_with": None},
     8: {"name": "Пашков Б.", "role": "старший", "wants_with": [1, 2, 6, 7, 11], "does_not_want_with": [5, 10, 13, 17]},
     9: {"name": "Пегова О.", "role": "старший", "wants_with": [1, 2, 3, 6, 7, 8, 12, 14], "does_not_want_with": [4, 10, 11, 15]},
-    10: {"name": "Петров Д.", "role": "оператор", "wants_with": None, "does_not_want_with": [4, 15]},
-    11: {"name": "Попов В.", "role": "старший", "wants_with": [1, 2, 7, 8, 16], "does_not_want_with": [3, 4, 6, 10, 12, 14, 15]},
-    12: {"name": "Романкин П.", "role": "старший", "wants_with": [3, 4, 15], "does_not_want_with": None},
-    13: {"name": "Рощина В.", "role": "оператор", "wants_with": [1, 2, 6, 7, 8, 9, 11, 14, 16], "does_not_want_with": [4, 15, 17]},
-    14: {"name": "Соколова Ю.", "role": "старший", "wants_with": [1, 2, 6, 7, 8, 9, 17], "does_not_want_with": [11, 15]},
-    15: {"name": "Царегородцева Е.", "role": "оператор", "wants_with": [3, 4, 12], "does_not_want_with": None},
-    16: {"name": "Чернов Г.", "role": "старший", "wants_with": None, "does_not_want_with": [3, 4, 5, 10, 12, 13, 14, 15]},
-    17: {"name": "Чубаров С.", "role": "оператор", "wants_with": [1, 2, 7, 8, 9, 16], "does_not_want_with": [5, 10, 11, 14]},
-    18: {"name": "Загуменнов Д.", "role": "оператор", "wants_with": 17, "does_not_want_with": [5, 13, 14]}
+    10: {"name": "Петров Д.", "role": "оператор", "wants_with": None, "does_not_want_with": [4]},
+    11: {"name": "Попов В.", "role": "старший", "wants_with": [1, 2, 8, 15], "does_not_want_with": [3, 4, 10, 12]},
+    12: {"name": "Романкин П.", "role": "старший", "wants_with": [3, 4], "does_not_want_with": None},
+    13: {"name": "Соколова Ю.", "role": "старший", "wants_with": [1, 2, 6, 7, 8, 9, 17], "does_not_want_with": [11, 15]},
+    14: {"name": "Царегородцева Е.", "role": "оператор", "wants_with": [3, 4, 12], "does_not_want_with": None},
+    15: {"name": "Чернов Г.", "role": "старший", "wants_with": None, "does_not_want_with": [3, 4, 5, 10, 12, 13, 14, 15]},
+    16: {"name": "Чубаров С.", "role": "оператор", "wants_with": [1, 2, 7, 8, 9, 16], "does_not_want_with": [5, 10, 11, 14]},
+    17: {"name": "Загуменнов Д.", "role": "оператор", "wants_with": 17, "does_not_want_with": [5, 13, 14]}
 }
 
 LINE_PRIORITIES = {1: 50, 2: 40, 3: 30, 4: 20, 5: 10}
