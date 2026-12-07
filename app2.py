@@ -1,5 +1,5 @@
 import streamlit as st
-
+import random
 # 1. Настройка страницы (должна идти строго первой в коде)
 st.set_page_config(page_title="Распределение смены", page_icon="📊", layout="wide")
 
@@ -126,13 +126,10 @@ for line_num in range(1, 6):
 
 start_calculation = st.sidebar.button("⚡ Рассчитать график", type="primary")
 
-
-# 5. ЛОГИКА РАСЧЕТА АЛГОРИТМА (С максимальной защитой от ошибок)
+# 5. ЛОГИКА РАСЧЕТА АЛГОРИТМА (Генерация вариантов + умные рокировки)
 def run_distribution():
     available_ids = [uid for uid in employees.keys() if uid not in ABSENT_EMPLOYEES]
-    final_distribution = {line: [] for line in range(1, 6)}
-    assigned_operators = set()
-
+    
     def get_constraint_count(uid):
         if uid not in employees:
             return 0
@@ -145,97 +142,126 @@ def run_distribution():
                 count += 1
         return count
 
-    for line_num in sorted(LINE_PRIORITIES.keys(), key=lambda x: LINE_PRIORITIES[x], reverse=True):
-        required_count = LINE_DEMANDS.get(line_num, 0)
+    # Функция одной случайной попытки расстановки
+    def single_attempt():
+        final_dist = {line: [] for line in range(1, 6)}
+        assigned_ops = set()
         
-        while len(final_distribution[line_num]) < required_count:
-            candidates = [uid for uid in available_ids if uid not in assigned_operators]
-            if not candidates:
-                break 
+        # Слегка перемешиваем порядок заполнения линий для разнообразия вариантов
+        lines_order = sorted(
+            LINE_PRIORITIES.keys(), 
+            key=lambda x: LINE_PRIORITIES[x] + random.uniform(-4, 4), 
+            reverse=True
+        )
 
-            filtered_candidates = []
-            for uid in candidates:
-                if uid not in employees:
-                    continue
-                has_conflict = False
-                for assigned_uid in final_distribution[line_num]:
-                    if check_relation(employees[uid].get("does_not_want_with", None), assigned_uid):
-                        has_conflict = True
-                        break
-                    if check_relation(employees.get(assigned_uid, {}).get("does_not_want_with", None), uid):
-                        has_conflict = True
-                        break
-                    if (uid, assigned_uid) in site_conflicts or (assigned_uid, uid) in site_conflicts:
-                        has_conflict = True
-                        break
-                if not has_conflict:
-                    filtered_candidates.append(uid)
-
-            if not filtered_candidates:
-                break 
-
-            def get_best_score(uid):
-                score = LINE_PRIORITIES[line_num]
-                score += get_constraint_count(uid) * 10 
-                for assigned_uid in final_distribution[line_num]:
-                    if check_relation(employees[uid].get("wants_with", None), assigned_uid):
-                        score += 25
-                        break
-                return score
-
-            filtered_candidates.sort(key=get_best_score, reverse=True)
+        for line_num in lines_order:
+            required_count = LINE_DEMANDS.get(line_num, 0)
             
-            # ЗАЩИТА: Проверяем, что в списке реально кто-то есть
-            if len(filtered_candidates) == 0:
-                break
+            while len(final_dist[line_num]) < required_count:
+                candidates = [uid for uid in available_ids if uid not in assigned_ops]
+                if not candidates:
+                    break 
+
+                filtered_candidates = []
+                for uid in candidates:
+                    if uid not in employees:
+                        continue
+                    has_conflict = False
+                    for assigned_uid in final_dist[line_num]:
+                        if check_relation(employees[uid].get("does_not_want_with", None), assigned_uid):
+                            has_conflict = True
+                            break
+                        if check_relation(employees.get(assigned_uid, {}).get("does_not_want_with", None), uid):
+                            has_conflict = True
+                            break
+                        if (uid, assigned_uid) in site_conflicts or (assigned_uid, uid) in site_conflicts:
+                            has_conflict = True
+                            break
+                    if not has_conflict:
+                        filtered_candidates.append(uid)
+
+                if not filtered_candidates:
+                    break 
+
+                # Оценка кандидата со случайным разбросом, чтобы варианты не повторялись
+                def get_best_score(uid):
+                    score = LINE_PRIORITIES[line_num]
+                    score += get_constraint_count(uid) * 8 
+                    score += random.uniform(0, 18)  # Элемент случайности для новых комбинаций
+                    for assigned_uid in final_dist[line_num]:
+                        if check_relation(employees[uid].get("wants_with", None), assigned_uid):
+                            score += 25
+                            break
+                    return score
+
+                filtered_candidates.sort(key=get_best_score, reverse=True)
+                best_candidate = filtered_candidates[0]
                 
-            # ИСПРАВЛЕНО: Берем именно ПЕРВЫЙ элемент из отсортированного списка кандидатов
-            best_candidate = filtered_candidates[0]
-            
-            if best_candidate is None or best_candidate not in employees:
-                break
+                if best_candidate is None or best_candidate not in employees:
+                    break
 
-            wants = employees[best_candidate].get("wants_with", None)
-            partner_id = None
-            if wants:
-                if isinstance(wants, list):
-                    for p_id in wants:
-                        if p_id in employees and p_id in available_ids and p_id not in assigned_operators:
+                # Поиск желанного напарника (случайный выбор, если указан список)
+                wants = employees[best_candidate].get("wants_with", None)
+                partner_id = None
+                if wants:
+                    wants_list = list(wants) if isinstance(wants, list) else [wants]
+                    random.shuffle(wants_list)
+                    for p_id in wants_list:
+                        if p_id in employees and p_id in available_ids and p_id not in assigned_ops:
                             partner_id = p_id
                             break
+
+                can_take_partner = False
+                if partner_id and partner_id in employees and len(final_dist[line_num]) + 1 < required_count:
+                    partner_conflict = False
+                    for assigned_uid in final_dist[line_num]:
+                        if check_relation(employees[partner_id].get("does_not_want_with", None), assigned_uid) or check_relation(employees.get(assigned_uid, {}).get("does_not_want_with", None), partner_id):
+                            partner_conflict = True
+                            break
+                        if (partner_id, assigned_uid) in site_conflicts or (assigned_uid, partner_id) in site_conflicts:
+                            partner_conflict = True
+                            break
+                    if check_relation(employees[partner_id].get("does_not_want_with", None), best_candidate) or check_relation(employees[best_candidate].get("does_not_want_with", None), partner_id):
+                        partner_conflict = True
+                    if (partner_id, best_candidate) in site_conflicts or (best_candidate, partner_id) in site_conflicts:
+                        partner_conflict = True
+                        
+                    if not partner_conflict:
+                        can_take_partner = True
+
+                if can_take_partner:
+                    final_dist[line_num].append(best_candidate)
+                    final_dist[line_num].append(partner_id)
+                    assigned_ops.add(best_candidate)
+                    assigned_ops.add(partner_id)
                 else:
-                    if wants in employees and wants in available_ids and wants not in assigned_operators:
-                        partner_id = wants
-
-            can_take_partner = False
-            if partner_id and partner_id in employees and len(final_distribution[line_num]) + 1 < required_count:
-                partner_conflict = False
-                for assigned_uid in final_distribution[line_num]:
-                    if check_relation(employees[partner_id].get("does_not_want_with", None), assigned_uid) or check_relation(employees.get(assigned_uid, {}).get("does_not_want_with", None), partner_id):
-                        partner_conflict = True
-                        break
-                    if (partner_id, assigned_uid) in site_conflicts or (assigned_uid, partner_id) in site_conflicts:
-                        partner_conflict = True
-                        break
-                if check_relation(employees[partner_id].get("does_not_want_with", None), best_candidate) or check_relation(employees[best_candidate].get("does_not_want_with", None), partner_id):
-                    partner_conflict = True
-                if (partner_id, best_candidate) in site_conflicts or (best_candidate, partner_id) in site_conflicts:
-                    partner_conflict = True
+                    final_dist[line_num].append(best_candidate)
+                    assigned_ops.add(best_candidate)
                     
-                if not partner_conflict:
-                    can_take_partner = True
+        return final_dist, assigned_ops
 
-            if can_take_partner:
-                final_distribution[line_num].append(best_candidate)
-                final_distribution[line_num].append(partner_id)
-                assigned_operators.add(best_candidate)
-                assigned_operators.add(partner_id)
-            else:
-                final_distribution[line_num].append(best_candidate)
-                assigned_operators.add(best_candidate)
-                
-    return final_distribution, available_ids, assigned_operators
+    # Делаем 150 быстрых попыток за доли секунды и оставляем только те, где закрыто МАКСИМУМ мест
+    best_attempts = []
+    max_filled_slots = -1
 
+    for _ in range(150):
+        dist, ops = single_attempt()
+        filled_count = len(ops)
+        
+        if filled_count > max_filled_slots:
+            max_filled_slots = filled_count
+            best_attempts = [(dist, ops)]
+        elif filled_count == max_filled_slots:
+            best_attempts.append((dist, ops))
+
+    # Выбираем случайный вариант из числа самых полных расстановок
+    chosen_dist, chosen_ops = random.choice(best_attempts)
+    
+    # Сортируем людей внутри каждой линии по ID для аккуратного отображения
+    for line_num in chosen_dist:
+        chosen_dist[line_num].sort()
+        
+    return chosen_dist, available_ids, chosen_ops
 
   # ==============================================================================
 # 6. ОТОБРАЖЕНИЕ РЕЗУЛЬТАТОВ НА САЙТЕ
