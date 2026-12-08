@@ -5,11 +5,11 @@ st.set_page_config(page_title="Распределение смены", page_icon
 
 # 2. ВАША ОРИГИНАЛЬНАЯ БАЗА ДАННЫХ
 employees = {
-    1: {"name": "Ефимов А.", "role": "оператор", "wants_with": None, "does_not_want_with": None},
+    1: {"name": "Ефимов А.", "role": "старший", "wants_with": None, "does_not_want_with": None},
     2: {"name": "Богатенков В.", "role": "старший", "wants_with": None, "does_not_want_with": None},
     3: {"name": "Герр В.", "role": "старший", "wants_with": [4, 12], "does_not_want_with": [11, 13, 15]},
     4: {"name": "Герр Н.", "role": "старший", "wants_with": [3, 12], "does_not_want_with": [9, 11, 13, 14]},
-    5: {"name": "Загуменнов Д.", "role": "оператор", "wants_with": 17, "does_not_want_with": [7, 13]},
+    5: {"name": "Загуменнов Д.", "role": "старший", "wants_with": 17, "does_not_want_with": [7, 13]},
     6: {"name": "Исмаилова А.", "role": "оператор", "wants_with": 17, "does_not_want_with": [5, 13, 14]},
     7: {"name": "Кестер А.", "role": "старший", "wants_with": None, "does_not_want_with": None},
     8: {"name": "Пашков Б.", "role": "старший", "wants_with": [1, 2], "does_not_want_with": [7, 10]},
